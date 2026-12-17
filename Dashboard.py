@@ -73,6 +73,7 @@ if cus_available:
     need_valve_confirm = bool(current_data.get("needValveConfirm", False))
     work_mode_wcs = str(current_data.get("workModeWCS", current_mode)).upper()
     valve_wcs = int(current_data.get("valveOpenPercentageWCS", current_valve_target))
+    dbs_inactive = bool(current_data.get("dbsInactive", False))
 
     # Inserisce la nuova misurazione nella coda delle ultime 30 letture
     now_str = datetime.now().strftime("%H:%M:%S.%f")[:-4]
@@ -91,6 +92,7 @@ else:
     need_valve_confirm = False
     work_mode_wcs = current_mode
     valve_wcs = 0
+    dbs_inactive = False
 
 # --- GRAFICO TEMPORALE IN ALTO AL CENTRO (coda ultime 30 misurazioni) ---
 left_sp, center_col, right_sp = st.columns([1, 2, 1])
@@ -98,7 +100,7 @@ with center_col:
     st.subheader("📈 Livello Acqua (ultime 30 misurazioni)")
     if len(st.session_state.water_history) > 0:
         df_water = pd.DataFrame(list(st.session_state.water_history)).set_index("timestamp")
-        st.line_chart(df_water["waterLevel"], height=250, width="stretch")
+        st.line_chart(df_water["waterLevel"], height=250, use_container_width=True)
     else:
         st.info("In attesa di misurazioni dal CUS...")
 
@@ -107,12 +109,14 @@ st.divider()
 # Stato connessione
 if cus_available:
     st.success("CUS connesso.")
+    if dbs_inactive:
+        st.warning("DBS era inattivo: le richieste del WCS possono essere gestite automaticamente.")
 else:
     st.error(
-        
-"⚠️ NOT AVAILABLE — Impossibile comunicare con il CUS. "
+        "⚠️ NOT AVAILABLE — Impossibile comunicare con il CUS. "
         "I dati visualizzati non sono aggiornati."
     )
+
 # --- HANDSHAKE WCS -> DBS ---
 if cus_available and send_confirm_html and (need_state_confirm or need_valve_confirm):
     hs_type = (
