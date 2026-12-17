@@ -220,8 +220,6 @@ with m3:
 s1, s2 = st.columns(2)
 with s1:
     st.info(f"Modalità Attuale (workMode): {current_mode}")
-    if not cus_available:
-        st.warning("La modalità mostrata è un valore predefinito, non lo stato reale del CUS.")
 
 with s2:
     if problem_state.upper() == "OK":
